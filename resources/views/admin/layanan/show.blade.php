@@ -3,10 +3,15 @@
     <h3>Create Layanan</h3>
     <a href="{{ route('layanan.create') }}" class="tombol">Tambah</a>
     <table>
+            <tr style="align-items: center; text-align:center; background-color:cornflowerblue;">
+                <th style="width:50%;">Nama Unit Kerja</th>
+                <th>Nama Layanan</th>
+            </tr>
+        </thead>
         <tbody>
-            <td width="150px">Nama Layanan: </td>
+            <td>{{ $layanan->unitKerja->nama_unit_kerja ?? '-' }}</td>
             <td>{{ $layanan->nama_layanan }}</td>
-            <td>{{ $layanan->bidang->nama_bidang ?? '-' }}</td>
+            
         </tbody>
     </table>
 

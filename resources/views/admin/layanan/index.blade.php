@@ -1,15 +1,15 @@
 @extends('layout.admin')
 @section('content')
     <h3>Layanan</h3>
-    <a href="{{ route('layanan.create') }}" class="tombol"><i class="fa-solid fa-plus"></i> Tambah</a>
+    <a href="{{ route('admin.layanan.create') }}" class="tombol"><i class="fa-solid fa-plus"></i> Tambah</a>
 
     <!-- Form Filter dan Search -->
-    <form method="GET" action="{{ route('layanan.index') }}" style="margin-bottom: 20px;">
-        <select name="bidang_id">
-            <option value="">-- Semua Bidang --</option>
-            @foreach($allbidang as $bidang)
-                <option value="{{ $bidang->id }}" {{ request('bidang_id') == $bidang->id ? 'selected' : '' }}>
-                    {{ $bidang->nama_bidang }}
+    <form method="GET" action="{{ route('admin.layanan.index') }}" style="margin-bottom: 20px;">
+        <select name="unit_kerja_id">
+            <option value="">-- Semua Unit Kerja --</option>
+            @foreach($allUnitKerja as $uk)
+                <option value="{{ $uk->id }}" {{ request('unit_kerja_id') == $uk->id ? 'selected' : '' }}>
+                    {{ $uk->nama_unit_kerja }}
                 </option>
             @endforeach
         </select>
@@ -17,29 +17,29 @@
         <input type="text" name="search" placeholder="Cari layanan..." value="{{ request('search') }}" />
 
         <button type="submit" class="tombol"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
-        <a href="{{ route('layanan.index') }}" class="tombol">Reset</a>
+        <a href="{{ route('admin.layanan.index') }}" class="tombol">Reset</a>
     </form>
 
     <table>
         <thead>
             <tr>
-                <th>ID</th>
+                <th>No</th>
                 <th>Nama Layanan</th>
-                <th>Nama Bidang</th>
-                <th>Aksi</th>
+                <th>Nama Unit Kerja</th>
+                <th style="width: 23%;">Aksi</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($alllayanan as $key => $r)
+            @forelse($allLayanan as $key => $r)
                 <tr>
                     <td>{{ $key + 1 }}</td>
-                    <td>Layanan {{ $r->nama_layanan }}</td>
-                    <td>Bidang {{ $r->bidang->nama_bidang }}</td>
+                    <td>{{ $r->nama_layanan }}</td>
+                    <td>{{ $r->unitKerja->nama_unit_kerja ?? '-' }}</td>
                     <td>
-                        <form action="{{ route('layanan.destroy', $r->id) }}" method="POST">
-                            <a href="{{ route('layanan.show', $r->id) }}" class="tombol"><i class="fa-solid fa-circle-info"></i>
+                        <form action="{{ route('admin.layanan.destroy', $r->id) }}" method="POST">
+                            <a href="{{ route('admin.layanan.show', $r->id) }}" class="tombol"><i class="fa-solid fa-circle-info"></i>
                                 Detail</a>
-                            <a href="{{ route('layanan.edit', $r->id) }}" class="tombol"><i
+                            <a href="{{ route('admin.layanan.edit', $r->id) }}" class="tombol"><i
                                     class="fa-solid fa-pen-to-square"></i> Edit</a>
                             @csrf
                             @method('DELETE')

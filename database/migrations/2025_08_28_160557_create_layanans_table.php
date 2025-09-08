@@ -10,23 +10,15 @@ return new class extends Migration {
         Schema::create('layanans', function (Blueprint $table) {
             $table->id();
             $table->string('nama_layanan');
-            $table->unsignedBigInteger('bidang_id');
+            $table->foreignId('unit_kerja_id')
+                ->constrained('unit_kerjas')
+                ->restrictOnDelete(); // 🚫 Tidak bisa hapus unit_kerja kalau ada layanan
             $table->timestamps();
-
-            // Relasi ke tabel bidangs
-            $table->foreign('bidang_id')
-                ->references('id')
-                ->on('bidangs')
-                ->onDelete('restrict'); // 🚫 Cegah hapus bidang kalau ada layanan
         });
     }
 
     public function down(): void
     {
-        Schema::table('layanans', function (Blueprint $table) {
-            $table->dropForeign(['bidang_id']); // Hapus relasi dulu
-        });
-
         Schema::dropIfExists('layanans');
     }
 };

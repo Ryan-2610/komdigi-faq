@@ -44,3 +44,26 @@ body {
     margin-left: 0;
     width: 100%;
 }
+/* Pagination admin bidang*/
+.pagination-custom {
+    display: flex;
+    gap: 5px;
+    list-style: none;
+}
+
+.pagination-custom li {
+    padding: 6px 12px;
+    background: #007bff;
+    color: white;
+    border-radius: 4px;
+}
+
+.pagination-custom li.active {
+    background: #0056b3;
+    font-weight: bold;
+}
+
+.pagination-custom li.disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}

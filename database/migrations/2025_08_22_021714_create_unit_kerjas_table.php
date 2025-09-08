@@ -10,10 +10,10 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('bidangs', function (Blueprint $table) {
+        Schema::create('unit_kerjas', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_bidang');
-            $table->string('foto_ketua_bidang')->nullable();
+            $table->string('nama_unit_kerja');
+            $table->string('foto_ketua_unit')->nullable();
             $table->longText('deskripsi');
             $table->timestamps();
         });
@@ -24,6 +24,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('bidangs');
+        Schema::dropIfExists('unit_kerjas'); // perbaiki jadi sesuai nama tabel
     }
 };

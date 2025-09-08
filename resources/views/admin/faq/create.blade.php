@@ -1,367 +1,222 @@
 @extends('layout.admin')
+
 @section('content')
-    <!DOCTYPE html>
-    <html lang="id">
+<div class="container">
+    <div class="form-header">
+        <h3><i class="fas fa-question-circle"></i> Tambah FAQ</h3>
+        <p>Buat pertanyaan dan jawaban untuk layanan Anda</p>
+    </div>
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Create Pertanyaan FAQ</title>
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-        <style>
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-            }
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul style="margin:0;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-            body {
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-                background: white;
-                min-height: 100vh;
-                padding: 20px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
+    <form action="{{ route('admin.faq.store') }}" method="POST" id="faqForm">
+        @csrf
 
-            .container {
-                background: rgba(255, 255, 255, 0.95);
-                backdrop-filter: blur(20px);
-                border-radius: 24px;
-                padding: 40px;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-                width: 100%;
-                max-width: 700px;
-                border: 1px solid rgba(255, 255, 255, 0.2);
-            }
-
-            .form-header {
-                text-align: center;
-                margin-bottom: 40px;
-            }
-
-            .form-header h3 {
-                color: #2d3748;
-                font-size: 32px;
-                font-weight: 700;
-                margin-bottom: 8px;
-                background: black;
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-            }
-
-            .form-header p {
-                color: #718096;
-                font-size: 16px;
-                font-weight: 400;
-            }
-
-            .form-group {
-                margin-bottom: 28px;
-                position: relative;
-            }
-
-            .form-group label {
-                display: block;
-                margin-bottom: 8px;
-                color: #2d3748;
-                font-weight: 600;
-                font-size: 15px;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-
-            .form-group label i {
-                color: black;
-                font-size: 16px;
-            }
-
-            .form-control {
-                width: 100%;
-                padding: 16px 20px;
-                border: 2px solid #e2e8f0;
-                border-radius: 12px;
-                font-size: 16px;
-                transition: all 0.3s ease;
-                background: #ffffff;
-                color: #2d3748;
-                outline: none;
-            }
-
-            .form-control:focus {
-                border-color: #667eea;
-                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-                transform: translateY(-2px);
-            }
-
-            .form-control:disabled {
-                background: #f7fafc;
-                color: #a0aec0;
-                cursor: not-allowed;
-            }
-
-            select.form-control {
-                cursor: pointer;
-                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-                background-position: right 16px center;
-                background-repeat: no-repeat;
-                background-size: 20px;
-                padding-right: 50px;
-                appearance: none;
-            }
-
-            textarea.form-control {
-                min-height: 120px;
-                resize: vertical;
-                font-family: inherit;
-                line-height: 1.5;
-            }
-
-            .form-row {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 20px;
-            }
-
-            .btn-submit {
-                width: 100%;
-                padding: 18px 24px;
-                background: #667eea;
-                color: white;
-                border: none;
-                border-radius: 12px;
-                font-size: 18px;
-                font-weight: 600;
-                cursor: pointer;
-                transition: all 0.3s ease;
-                margin-top: 20px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 12px;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-            }
-
-            .btn-submit:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
-            }
-
-            .btn-submit:active {
-                transform: translateY(-1px);
-            }
-
-            .required {
-                color: #e53e3e;
-                font-size: 14px;
-            }
-
-            .form-group.has-icon {
-                position: relative;
-            }
-
-            .form-group.has-icon .form-control {
-                padding-left: 50px;
-            }
-
-            .form-group.has-icon .input-icon {
-                position: absolute;
-                left: 18px;
-                top: 50%;
-                transform: translateY(-50%);
-                color: #a0aec0;
-                font-size: 16px;
-                pointer-events: none;
-                z-index: 10;
-            }
-
-            .animated-bg {
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-                transform: translateX(-100%);
-                transition: transform 0.6s;
-            }
-
-            .form-control:focus+.animated-bg {
-                transform: translateX(100%);
-            }
-
-            @media (max-width: 768px) {
-                .container {
-                    padding: 24px;
-                    margin: 10px;
-                }
-
-                .form-header h3 {
-                    font-size: 24px;
-                }
-
-                .form-row {
-                    grid-template-columns: 1fr;
-                    gap: 16px;
-                }
-
-                .btn-submit {
-                    font-size: 16px;
-                    padding: 16px 20px;
-                }
-            }
-
-            /* Loading animation */
-            .loading {
-                position: relative;
-                overflow: hidden;
-            }
-
-            .loading::after {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-                animation: loading 1.5s infinite;
-            }
-
-            @keyframes loading {
-                0% {
-                    left: -100%;
-                }
-
-                100% {
-                    left: 100%;
-                }
-            }
-        </style>
-    </head>
-
-    <body>
-        <div class="container">
-            <div class="form-header">
-                <h3><i class="fas fa-question-circle"></i> Create Pertanyaan FAQ</h3>
-                <p>Buat pertanyaan dan jawaban untuk layanan Anda</p>
-            </div>
-
-            <form action="{{ route('faq.store') }}" method="POST" id="faqForm">
-                @csrf
-
-                <!-- Pilih Layanan -->
-                <div class="form-group">
-                    <label for="layanan_id">
-                        <i class="fas fa-cog"></i>
-                        Pilih Layanan <span class="required">*</span>
-                    </label>
-                    <select name="layanan_id" id="layanan_id" class="form-control" required>
-                        <option value="">--Pilih Layanan--</option>
-                        @foreach ($layanan as $l)
-                            <option value="{{ $l->id }}" data-bidang-id="{{ $l->bidang->id }}"
-                                data-bidang-nama="{{ $l->bidang->nama_bidang }}">
-                                {{ $l->nama_layanan }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Bidang otomatis -->
-                <div class="form-group">
-                    <label for="bidang_nama">
-                        <i class="fas fa-building"></i>
-                        Bidang
-                    </label>
-                    <input type="text" id="bidang_nama" class="form-control" disabled
-                        placeholder="Bidang akan terisi otomatis">
-                    <input type="hidden" name="bidang_id" id="bidang_id">
-                </div>
-
-                <!-- Pertanyaan -->
-                <div class="form-group">
-                    <label for="question">
-                        <i class="fas fa-question"></i>
-                        Pertanyaan <span class="required">*</span>
-                    </label>
-                    <textarea name="question" id="question" class="form-control"
-                        placeholder="Masukkan pertanyaan yang sering ditanyakan..." required></textarea>
-                </div>
-
-                <!-- Jawaban -->
-                <div class="form-group">
-                    <label for="answer">
-                        <i class="fas fa-reply"></i>
-                        Jawaban <span class="required">*</span>
-                    </label>
-                    <textarea name="answer" id="answer" class="form-control"
-                        placeholder="Masukkan jawaban yang lengkap dan informatif..." required></textarea>
-                </div>
-
-                <button type="submit" class="btn-submit" id="submitBtn">
-                    <i class="fas fa-paper-plane"></i>
-                    Submit Pertanyaan
-                </button>
-            </form>
+        <!-- Unit Kerja -->
+        <div class="form-group has-icon">
+            <label for="unit_kerja_id"><i class="fas fa-building"></i> Unit Kerja <span class="required">*</span></label>
+            <select id="unit_kerja_id" name="unit_kerja_id" class="form-control" required>
+                <option value="">-- Pilih Unit Kerja --</option>
+                @foreach ($unit_kerja as $uk)
+                    <option value="{{ $uk->id }}" {{ old('unit_kerja_id') == $uk->id ? 'selected' : '' }}>
+                        {{ $uk->nama_unit_kerja }}
+                    </option>
+                @endforeach
+            </select>
         </div>
 
-        <script>
-            const layananSelect = document.getElementById('layanan_id');
-            const bidangNamaInput = document.getElementById('bidang_nama');
-            const bidangIdInput = document.getElementById('bidang_id');
-            const submitBtn = document.getElementById('submitBtn');
-            const form = document.getElementById('faqForm');
+        <!-- Layanan -->
+        <div class="form-group has-icon">
+            <label for="layanan_id"><i class="fas fa-cog"></i> Layanan <span class="required">*</span></label>
+            <select id="layanan_id" name="layanan_id" class="form-control" required>
+                <option value="">-- Pilih Layanan --</option>
+            </select>
+        </div>
 
-            layananSelect.addEventListener('change', function () {
-                const selectedOption = this.options[this.selectedIndex];
-                const bidangId = selectedOption.getAttribute('data-bidang-id');
-                const bidangNama = selectedOption.getAttribute('data-bidang-nama');
+        <!-- Sub Layanan -->
+        <div class="form-group has-icon">
+            <label for="sub_layanan_id"><i class="fas fa-layer-group"></i> Sub Layanan <span class="required">*</span></label>
+            <select id="sub_layanan_id" name="sub_layanan_id" class="form-control" required>
+                <option value="">-- Pilih Sub Layanan --</option>
+            </select>
+        </div>
 
-                if (bidangId && bidangNama) {
-                    bidangIdInput.value = bidangId;
-                    bidangNamaInput.value = bidangNama;
+        <!-- Pertanyaan -->
+        <div class="form-group has-icon">
+            <label for="question"><i class="fas fa-question"></i> Pertanyaan <span class="required">*</span></label>
+            <textarea name="question" id="question" rows="3" class="form-control" required>{{ old('question') }}</textarea>
+        </div>
 
-                    // Add loading animation
-                    bidangNamaInput.classList.add('loading');
-                    setTimeout(() => {
-                        bidangNamaInput.classList.remove('loading');
-                    }, 600);
-                } else {
-                    bidangIdInput.value = '';
-                    bidangNamaInput.value = '';
-                }
-            });
+        <!-- Jawaban -->
+        <div class="form-group has-icon">
+            <label for="answer"><i class="fas fa-reply"></i> Jawaban <span class="required">*</span></label>
+            <textarea name="answer" id="answer" rows="5" class="form-control" required>{{ old('answer') }}</textarea>
+        </div>
 
-            // Form submission with loading state
-            form.addEventListener('submit', function (e) {
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-                submitBtn.disabled = true;
-            });
+        <button type="submit" class="btn-submit" id="submitBtn">
+            <i class="fas fa-paper-plane"></i> Simpan FAQ
+        </button>
+    </form>
+</div>
 
-            // Auto-resize textareas
-            document.querySelectorAll('textarea').forEach(textarea => {
-                textarea.addEventListener('input', function () {
-                    this.style.height = 'auto';
-                    this.style.height = (this.scrollHeight) + 'px';
+<!-- Styles -->
+<style>
+.container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    font-family: 'Inter', sans-serif;
+}
+.form-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+.form-header h3 {
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: #2d3748;
+}
+.form-header p {
+    color: #6b7280;
+    font-size: 14px;
+}
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+.form-group label {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.form-group.has-icon label i {
+    color: #667eea;
+}
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    transition: all 0.3s;
+    font-size: 14px;
+    color: #2d3748;
+}
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+    outline: none;
+}
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+.btn-submit {
+    width: 100%;
+    padding: 15px;
+    background: #667eea;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102,126,234,0.4);
+}
+.required {
+    color: #e53e3e;
+}
+@media(max-width:768px){
+    .container {
+        margin: 20px;
+        padding: 20px;
+    }
+    .form-header h3{ font-size: 22px; }
+}
+/* Loading animation for input or button */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: loading 1.5s infinite;
+}
+@keyframes loading {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+</style>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function(){
+
+    // Load layanan berdasarkan unit kerja
+    $('#unit_kerja_id').on('change', function() {
+        let unitKerjaId = $(this).val();
+        $('#layanan_id').html('<option value="">-- Pilih Layanan --</option>');
+        $('#sub_layanan_id').html('<option value="">-- Pilih Sub Layanan --</option>');
+
+        if(unitKerjaId) {
+            $.get("{{ url('admin/faq/get-layanan') }}/" + unitKerjaId, function(data) {
+                data.forEach(l => {
+                    let selected = "{{ old('layanan_id') }}" == l.id ? 'selected' : '';
+                    $('#layanan_id').append(`<option value="${l.id}" ${selected}>${l.nama_layanan}</option>`);
                 });
             });
+        }
+    });
 
-            // Add focus animation to form controls
-            document.querySelectorAll('.form-control').forEach(control => {
-                control.addEventListener('focus', function () {
-                    this.parentElement.style.transform = 'scale(1.02)';
-                });
+    // Load sub layanan berdasarkan layanan
+    $('#layanan_id').on('change', function() {
+        let layananId = $(this).val();
+        $('#sub_layanan_id').html('<option value="">-- Pilih Sub Layanan --</option>');
 
-                control.addEventListener('blur', function () {
-                    this.parentElement.style.transform = 'scale(1)';
+        if(layananId) {
+            $.get("{{ url('admin/faq/get-sublayanan') }}/" + layananId, function(data) {
+                data.forEach(sl => {
+                    let selected = "{{ old('sub_layanan_id') }}" == sl.id ? 'selected' : '';
+                    $('#sub_layanan_id').append(`<option value="${sl.id}" ${selected}>${sl.nama_sub_layanan}</option>`);
                 });
             });
-        </script>
-    </body>
+        }
+    });
 
-    </html>
+    // Loading button saat submit
+    $('#faqForm').on('submit', function(){
+        $('#submitBtn').html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...').attr('disabled', true);
+    });
+
+    // Auto resize textarea
+    $('textarea').each(function(){
+        this.style.height = (this.scrollHeight) + 'px';
+        $(this).on('input', function(){
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    });
+});
+</script>
 @endsection

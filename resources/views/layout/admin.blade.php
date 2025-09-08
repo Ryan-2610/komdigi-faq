@@ -17,13 +17,14 @@
         <h4 class="text-white text-center mb-4">Admin Panel</h4>
         <a href="{{ route('admin.dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
         @if (auth()->user()->role == 'super_admin')
-            <a href="{{ route('users.index') }}"><i class="fas fa-users"></i> Kelola User</a>
-            <a href="{{ route('bidang.index') }}"><i class="fas fa-building"></i> Kelola Bidang</a>
+            <a href="{{ route('admin.users.index') }}"><i class="fas fa-users"></i> Kelola User</a>
+            <a href="{{ route('admin.unit_kerja.index') }}"><i class="fas fa-building"></i> Kelola Unit Kerja</a>
         @endif
         @if (auth()->user()->role == 'admin_bidang')
-            <a href="{{ route('layanan.index') }}"><i class="fa-solid fa-mug-hot"></i> Kelola Layanan</a>
-            <a href="{{ route('faq.index') }}"><i class="fa-solid fa-circle-question"></i></i> Kelola FAQ</a>
-            <a href="{{ route('masukan.index') }}"><i class="fa-solid fa-inbox"></i></i> Masukan/Saran</a>
+            <a href="{{ route('admin.layanan.index') }}"><i class="fa-solid fa-mug-hot"></i> Kelola Layanan</a>
+            <a href="{{ route('admin.sublayanan.index') }}"><i class="fa-solid fa-mug-hot"></i> Kelola Sub-Layanan</a>
+            <a href="{{ route('admin.faq.index') }}"><i class="fa-solid fa-circle-question"></i></i> Kelola FAQ</a>
+            <a href="{{ route('admin.masukan.index') }}"><i class="fa-solid fa-inbox"></i></i> Masukan/Saran</a>
         @endif
     </div>
     <div class="main-content" id="mainContent">

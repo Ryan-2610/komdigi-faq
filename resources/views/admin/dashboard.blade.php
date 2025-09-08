@@ -84,7 +84,7 @@
 
             <div class="card">
                 <div class="inner">
-                    <h3>{{ $totalBidang }}</h3>
+                    <h3>{{ $totalUnitKerja}}</h3>
                     <p>Jumlah Bidang</p>
                 </div>
                 <div class="icon">

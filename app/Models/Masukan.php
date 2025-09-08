@@ -10,6 +10,5 @@ class Masukan extends Model
         'nama',
         'email',
         'saran',
-        'bidang_id', // jika Anda ingin simpan bidang yang dipilih
     ];
 }

@@ -121,6 +121,10 @@ select {
 .tombol:hover {
     background-color: #555;
 }
+.aksi-cell .tombol {
+    align-items: center;
+    display: flex;
+}
 
 /* Table Styling */
 table {
@@ -147,7 +151,15 @@ thead {
     text-overflow: ellipsis;
     /* tambahkan ... jika teks terlalu panjang */
 }
-
+table th,
+table td {
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+    border: 1px solid #ddd;
+    word-wrap: break-word; /* teks panjang otomatis turun */
+    white-space: normal; /* teks bisa pecah baris */
+}
 th,
 td {
     text-align: justify;
@@ -172,4 +184,14 @@ tbody tr:hover {
     text-align: center;
     font-size: 75%;
     font-style: italic;
+}
+
+.aksi-cell {
+    display: flex; /* bikin sejajar */
+    gap: 8px; /* jarak antar tombol */
+    align-items: center; /* biar rata tengah vertikal */
+}
+
+.aksi-cell form {
+    margin: 20px 5px;
 }

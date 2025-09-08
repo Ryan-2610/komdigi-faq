@@ -4,6 +4,7 @@
     --maroon-main: #800000;
     --maroon-accent: #ae2012;
     --secondary-color: #5c1007;
+    --third-color: #ffebe7;
     --text-color: #ffffff;
 
     /* Font Text */
@@ -199,14 +200,15 @@ header {
 .categories {
     display: block;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
+    gap: 1rem;
     padding: 2rem;
 }
 .deskripsi-container {
     display: flex;
+    flex-wrap: wrap; /* Agar responsif pada layar kecil */
     justify-content: space-between;
     align-items: center; /* Tengah vertikal */
-    gap: 50px; /* Jarak antara gambar dan deskripsi */
+    gap: 5px; /* Jarak antara gambar dan deskripsi */
     margin: 0;
     padding: 20px;
 }
@@ -214,21 +216,24 @@ header {
     text-align: justify;
     text-justify: inter-word;
     font-family: var(--font-tittle);
-    width: 60%;
+    font-size: 1rem;
+    width: 70%;
 }
 .deskripsi-container img {
-    margin: 0 0 0 3rem;
+    margin: 0 0 0 2rem;
     width: 200px; /* Atur lebar gambar */
     height: auto; /* Biarkan tinggi otomatis */
     border-radius: 10px; /* Tambahkan border-radius untuk efek melengkung */
+    border: 2px solid #000;
+    box-shadow: 10px 10px 20px rgba(0, 0, 0, 1.2);
 }
 .category-card {
-    background: white;
+    background: var(--third-color);
     color: #000;
     border-radius: 15px;
     margin-top: 1rem;
     padding: 1.5rem;
-    border: 1px solid #e0e7ff;
+    border: 1.5px solid #000000;
     transition: all 0.3s ease;
     cursor: pointer;
     position: relative;
@@ -261,7 +266,7 @@ a {
 .category-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
-    border-color: #667eea;
+    border-color: var(--third-color);
 }
 
 .category-header {
@@ -297,7 +302,7 @@ a {
     margin: 0.5rem 0;
     border-radius: 8px;
     border: 1px solid #e0e7ff;
-    overflow: hidden;
+    overflow: visible;
     transition: all 0.3s ease;
 }
 
@@ -312,8 +317,8 @@ a {
 }
 
 .faq-question:hover {
-    background: #f8f9ff;
-    color: #667eea;
+    background: #fef9e1;
+    color: var(--maroon-accent);
 }
 
 .faq-answer {
@@ -321,18 +326,23 @@ a {
     max-height: 0;
     overflow: hidden;
     transition: all 0.3s ease;
-    background: #f8f9ff;
+    background: #fef9e1;
 }
-
-.faq-answer.active {
+/* .faq-answer.show {
+    display: block;
+    opacity: 1;
+    max-height: 500px; //cukup besar agar muat jawaban panjang 
+} */
+.faq-answer.show {
     max-height: 200px;
     padding: 1rem;
+    border-radius: 5px;
 }
 
 .arrow {
     transition: transform 0.3s ease;
     font-size: 1.2rem;
-    color: #667eea;
+    color: var(--maroon-accent);
 }
 
 .arrow.rotated {
@@ -466,6 +476,7 @@ footer {
     color: rgb(0, 0, 0);
     border: none;
     padding: 15px;
+    margin: 20px 0 0 0;
     border-radius: 10px;
     font-size: 16px;
     font-weight: 600;
@@ -477,7 +488,9 @@ footer {
 
 .submit-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    background-color: var(--third-color);
+    color: rgb(80, 76, 76);
+    box-shadow: 0 10px 25px rgba(1, 1, 1, 4.4);
 }
 
 .submit-btn:active {
@@ -495,46 +508,376 @@ footer {
     font-weight: 600;
 }
 
-@media (max-width: 600px) {
+/* ===== Responsif untuk Tablet (max-width: 768px) ===== */
+@media (max-width: 768px) {
+    .container {
+        padding: 0 15px;
+    }
+
+    .logo {
+        gap: 1rem;
+    }
+
     .logo-icon img {
-        margin-right: 16rem;
+        width: 120px;
+        height: 48px;
     }
-    .logo-text {
-        display: none;
+
+    .logo-text p {
+        font-size: 0.8rem;
     }
+
+    .hero h2 {
+        font-size: 1.8rem;
+    }
+
+    .hero p {
+        font-size: 1rem;
+    }
+
+    .search-box {
+        max-width: 100%;
+    }
+
+    .search-input {
+        padding: 12px 45px 12px 15px;
+        font-size: 0.9rem;
+    }
+
+    .search-btn {
+        width: 35px;
+        height: 35px;
+        right: 7px;
+    }
+
+    .categories {
+        padding: 1rem;
+    }
+
+    .category-card {
+        padding: 1rem;
+    }
+
+    .category-title {
+        font-size: 1.3rem;
+    }
+
+    .deskripsi-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .info-deskripsi {
+        width: 100%;
+        text-align: center;
+    }
+
+    .deskripsi-container img {
+        width: 150px;
+        margin: 0;
+    }
+
+    .subcategory-header,
+    .subsubcategory-header {
+        font-size: 1rem;
+        padding: 6px 8px;
+        margin-left: 5px;
+    }
+
+    .faq-list {
+        margin-left: 10px;
+    }
+
+    .faq-question {
+        font-size: 0.9rem;
+        padding: 8px;
+    }
+
+    .faq-answer {
+        font-size: 0.85rem;
+        padding: 8px;
+    }
+
+    .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .contact-card {
+        padding: 1.5rem;
+    }
+
     .form-container {
-        padding: 30px 20px;
-        margin: 10px;
+        padding: 25px;
+        max-width: 100%;
+        margin: 2rem auto;
     }
 
     .form-header h1 {
         font-size: 24px;
     }
+
+    .form-header p {
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .submit-btn {
+        padding: 12px;
+        font-size: 14px;
+    }
 }
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@media (max-width: 768px) {
-    .hero h2 {
-        font-size: 2rem;
-    }
-
-    .categories {
-        grid-template-columns: 1fr;
-        padding: 1rem;
+/* ===== Responsif untuk Mobile dan iPhone (max-width: 480px) ===== */
+@media (max-width: 480px) {
+    .container {
+        padding: 0 10px;
     }
 
     .header-content {
         flex-direction: column;
+        text-align: center;
         gap: 1rem;
     }
+
+    .logo {
+        justify-content: center;
+    }
+
+    .logo-icon img {
+        width: 100px;
+        height: 40px;
+    }
+
+    .logo-text p {
+        font-size: 0.7rem;
+    }
+
+    .hero {
+        padding: 2rem 0;
+    }
+
+    .hero h2 {
+        font-size: 1.5rem;
+    }
+
+    .hero p {
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .search-box {
+        max-width: 100%;
+    }
+
+    .search-input {
+        padding: 10px 40px 10px 12px;
+        font-size: 0.85rem;
+    }
+
+    .search-btn {
+        width: 30px;
+        height: 30px;
+        right: 5px;
+    }
+
+    .main-content {
+        margin: 1rem 0;
+    }
+
+    .content-header {
+        padding: 1.5rem;
+    }
+
+    .content-header h3 {
+        font-size: 1.5rem;
+    }
+
+    .content-header p {
+        font-size: 1.2rem;
+    }
+
+    .categories {
+        padding: 1rem 0.5rem;
+    }
+
+    .category-card {
+        padding: 1rem 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .category-title {
+        font-size: 1.1rem;
+    }
+
+    .deskripsi-container {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .info-deskripsi {
+        font-size: 0.9rem;
+        text-align: justify;
+    }
+
+    .deskripsi-container img {
+        width: 120px;
+    }
+
+    .subcategory-header,
+    .subsubcategory-header {
+        font-size: 0.9rem;
+        padding: 5px 6px;
+        margin-left: 0;
+    }
+
+    .faq-list {
+        margin-left: 5px;
+    }
+
+    .faq-question {
+        font-size: 0.85rem;
+        padding: 6px;
+    }
+
+    .faq-answer {
+        font-size: 0.8rem;
+        padding: 6px;
+    }
+
+    .contact-section {
+        padding: 2rem 0;
+    }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .contact-card {
+        padding: 1rem;
+    }
+
+    .contact-icon {
+        font-size: 1.5rem;
+    }
+
+    .form-container {
+        padding: 20px;
+        margin: 1.5rem auto;
+    }
+
+    .form-header h1 {
+        font-size: 20px;
+    }
+
+    .form-header p {
+        font-size: 13px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        font-size: 12px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .submit-btn {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    footer {
+        padding: 1rem 0;
+    }
+
+    footer p {
+        font-size: 0.8rem;
+    }
+}
+
+/* ===== Responsif khusus iPhone (max-width: 375px) ===== */
+@media (max-width: 375px) {
+    .hero h2 {
+        font-size: 1.3rem;
+    }
+
+    .hero p {
+        font-size: 0.85rem;
+    }
+
+    .search-input {
+        font-size: 0.8rem;
+    }
+
+    .content-header h3 {
+        font-size: 1.3rem;
+    }
+
+    .content-header p {
+        font-size: 1rem;
+    }
+
+    .category-title {
+        font-size: 1rem;
+    }
+
+    .info-deskripsi {
+        font-size: 0.85rem;
+    }
+
+    .faq-question {
+        font-size: 0.8rem;
+    }
+
+    .faq-answer {
+        font-size: 0.75rem;
+    }
+
+    .form-header h1 {
+        font-size: 18px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        font-size: 12px;
+    }
+
+    .submit-btn {
+        font-size: 12px;
+    }
+}
+
+.faq-question {
+    font-size: 0.9rem;
+    padding: 6px 10px;
+}
+.faq-answer {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+}
+.form-header h1 {
+    font-size: 1.5rem;
+}
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group textarea {
+    font-size: 0.9rem;
+}
+.submit-btn {
+    font-size: 1rem;
+    padding: 10px;
 }

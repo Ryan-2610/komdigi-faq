@@ -2,116 +2,111 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Faq; // perbaiki huruf besar
+use App\Http\Controllers\Controller;
+use App\Models\Faq;
+use App\Models\UnitKerja;
+use App\Models\Layanan;
+use App\Models\SubLayanan;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 
 class FaqController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // Tampilkan daftar FAQ
     public function index(Request $request)
     {
         $search = $request->input('search');
 
-        $allfaq = \App\Models\faq::with(['layanan', 'bidang'])
+        $allfaq = Faq::with(['subLayanan.layanan.unitKerja'])
             ->when($search, function ($query, $search) {
                 $query->where('question', 'like', "%{$search}%")
-                    ->orWhereHas('layanan', function ($q) use ($search) {
-                        $q->where('nama_layanan', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('bidang', function ($q) use ($search) {
-                        $q->where('nama_bidang', 'like', "%{$search}%");
-                    });
+                    ->orWhere('answer', 'like', "%{$search}%")
+                    ->orWhereHas('subLayanan.layanan', fn($q) => $q->where('nama_layanan', 'like', "%{$search}%"))
+                    ->orWhereHas('subLayanan.layanan.unitKerja', fn($q) => $q->where('nama_unit_kerja', 'like', "%{$search}%"))
+                    ->orWhereHas('subLayanan', fn($q) => $q->where('nama_sub_layanan', 'like', "%{$search}%"));
             })
-            ->get();
+            ->latest()
+            ->paginate(10);
 
         return view('admin.faq.index', compact('allfaq'));
     }
 
-
-
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Form tambah FAQ baru
     public function create()
     {
-        $bidang = \App\Models\Bidang::all();
-        $layanan = \App\Models\Layanan::all();
-        return view('admin.faq.create', compact('bidang', 'layanan'));
+        $unit_kerja = UnitKerja::all();
+        return view('admin.faq.create', compact('unit_kerja'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Simpan FAQ baru
     public function store(Request $request)
     {
-        // Validasi input
         $validatedData = $request->validate([
             'question' => 'required|string|max:255',
             'answer' => 'required|string',
-            'bidang_id' => 'required|exists:bidangs,id',
+            'unit_kerja_id' => 'required|exists:unit_kerjas,id',
             'layanan_id' => 'required|exists:layanans,id',
+            'sub_layanan_id' => 'required|exists:sub_layanans,id',
         ]);
 
-        // Simpan data FAQ baru
         Faq::create($validatedData);
 
-        return redirect()
-            ->route('admin.faq.index')
-            ->with('success', 'FAQ berhasil ditambahkan');
+        return redirect()->route('admin.faq.index')->with('success', 'FAQ berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Faq $faq)
-    {
-        $faq->load('layanan.bidang');
-        return view('admin.faq.show', compact('faq'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Form edit FAQ
     public function edit(Faq $faq)
     {
-        $bidang = \App\Models\Bidang::all();
-        $layanan = \App\Models\Layanan::all();
-        return view('admin.faq.edit', compact('faq', 'bidang', 'layanan'));
+        $unit_kerja = UnitKerja::all();
+        $layanan = $faq->unit_kerja_id
+            ? Layanan::where('unit_kerja_id', $faq->unit_kerja_id)->get()
+            : collect();
+        $sub_layanan = $faq->layanan_id
+            ? SubLayanan::where('layanan_id', $faq->layanan_id)->get()
+            : collect();
+
+        return view('admin.faq.edit', compact('faq', 'unit_kerja', 'layanan', 'sub_layanan'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Update FAQ
     public function update(Request $request, Faq $faq)
     {
-        // Validasi input
         $validatedData = $request->validate([
             'question' => 'required|string|max:255',
             'answer' => 'required|string',
-            'bidang_id' => 'required|exists:bidangs,id',
+            'unit_kerja_id' => 'required|exists:unit_kerjas,id',
             'layanan_id' => 'required|exists:layanans,id',
+            'sub_layanan_id' => 'required|exists:sub_layanans,id',
         ]);
 
-        // Update data FAQ
         $faq->update($validatedData);
 
-        return redirect()
-            ->route('admin.faq.index')
-            ->with('success', 'FAQ berhasil diperbarui');
+        return redirect()->route('admin.faq.index')->with('success', 'FAQ berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Hapus FAQ
     public function destroy(Faq $faq)
     {
         $faq->delete();
+        return redirect()->route('admin.faq.index')->with('success', 'FAQ berhasil dihapus.');
+    }
 
-        return redirect()
-            ->route('admin.faq.index')
-            ->with('success', 'FAQ berhasil dihapus');
+    // AJAX: Ambil layanan berdasarkan unit kerja
+    public function getLayananByUnitKerja($unitKerjaId)
+    {
+        $layanan = Layanan::where('unit_kerja_id', $unitKerjaId)
+            ->select('id', 'nama_layanan')
+            ->get();
+
+        return response()->json($layanan);
+    }
+
+    // AJAX: Ambil sub layanan berdasarkan layanan
+    public function getSubLayananByLayanan($layananId)
+    {
+        $sub_layanan = SubLayanan::where('layanan_id', $layananId)
+            ->select('id', 'nama_sub_layanan')
+            ->get();
+
+        return response()->json($sub_layanan);
     }
 }

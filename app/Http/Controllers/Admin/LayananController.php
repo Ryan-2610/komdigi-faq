@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\bidang;
+use App\Models\UnitKerja;
 use App\Models\Layanan;
 use Illuminate\Http\Request;
 
@@ -14,41 +14,37 @@ class LayananController extends Controller
      */
     public function index(Request $request)
     {
-        $query = \App\Models\layanan::with('bidang');
+        $query = Layanan::with('unitKerja'); // relasi baru
 
-        // Filter berdasarkan bidang
-        if ($request->filled('bidang_id')) {
-            $query->where('bidang_id', $request->bidang_id);
+        // Filter berdasarkan unit kerja
+        if ($request->filled('unit_kerja_id')) {
+            $query->where('unit_kerja_id', $request->unit_kerja_id);
         }
 
-        // Searching nama layanan atau nama bidang
+        // Searching nama layanan atau nama unit kerja
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nama_layanan', 'like', "%{$search}%")
-                    ->orWhereHas('bidang', function ($q2) use ($search) {
-                        $q2->where('nama_bidang', 'like', "%{$search}%");
+                    ->orWhereHas('unitKerja', function ($q2) use ($search) {
+                        $q2->where('nama_unit_kerja', 'like', "%{$search}%");
                     });
             });
         }
 
-        $alllayanan = $query->get();
-        $allbidang = \App\Models\bidang::all();
+        $allLayanan = $query->get();
+        $allUnitKerja = UnitKerja::all();
 
-        return view('admin.layanan.index', compact('alllayanan', 'allbidang'));
+        return view('admin.layanan.index', compact('allLayanan', 'allUnitKerja'));
     }
-
-
-
-
 
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        $bidangs = bidang::all();
-        return view('admin.layanan.create', compact('bidangs'));
+        $unitKerjas = UnitKerja::all();
+        return view('admin.layanan.create', compact('unitKerjas'));
     }
 
     /**
@@ -56,15 +52,15 @@ class LayananController extends Controller
      */
     public function store(Request $request)
     {
-        //Buat validasi dan simpan data layanan baru
         $validatedData = $request->validate([
             'nama_layanan' => 'required|string|max:255',
-            'bidang_id' => 'required|exists:bidangs,id'
+            'unit_kerja_id' => 'required|exists:unit_kerjas,id'
         ]);
-        //simpan data layanan baru
+
         Layanan::create($validatedData);
-        //redirect ke halaman index dengan pesan sukses
-        return redirect()->route('admin.layanan.index');
+
+        return redirect()->route('admin.layanan.index')
+            ->with('success', 'Data layanan berhasil ditambahkan.');
     }
 
     /**
@@ -72,6 +68,7 @@ class LayananController extends Controller
      */
     public function show(Layanan $layanan)
     {
+        $layanan->load('unitKerja'); // pastikan relasi unitKerja ikut diload
         return view('admin.layanan.show', compact('layanan'));
     }
 
@@ -80,8 +77,8 @@ class LayananController extends Controller
      */
     public function edit(Layanan $layanan)
     {
-        $bidangs = bidang::all();
-        return view('admin.layanan.edit', compact('layanan', 'bidangs'));
+        $unitKerjas = UnitKerja::all();
+        return view('admin.layanan.edit', compact('layanan', 'unitKerjas'));
     }
 
     /**
@@ -89,15 +86,15 @@ class LayananController extends Controller
      */
     public function update(Request $request, Layanan $layanan)
     {
-        //Buat validasi dan simpan data layanan baru
         $validatedData = $request->validate([
             'nama_layanan' => 'required|string|max:255',
-            'bidang_id' => 'required|exists:bidangs,id'
+            'unit_kerja_id' => 'required|exists:unit_kerjas,id'
         ]);
-        //update data layanan baru
+
         $layanan->update($validatedData);
-        //redirect ke halaman index dengan pesan sukses
-        return redirect()->route('admin.layanan.index');
+
+        return redirect()->route('admin.layanan.index')
+            ->with('success', 'Data layanan berhasil diperbarui.');
     }
 
     /**
@@ -106,6 +103,8 @@ class LayananController extends Controller
     public function destroy(Layanan $layanan)
     {
         $layanan->delete();
-        return redirect()->route('admin.layanan.index');
+
+        return redirect()->route('admin.layanan.index')
+            ->with('success', 'Data layanan berhasil dihapus.');
     }
 }

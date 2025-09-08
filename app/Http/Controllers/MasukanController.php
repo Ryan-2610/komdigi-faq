@@ -4,40 +4,72 @@ namespace App\Http\Controllers;
 
 use App\Models\Masukan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 
 class MasukanController extends Controller
 {
+    /**
+     * Simpan masukan dari user dan kirim email ke admin
+     */
     public function store(Request $request)
     {
-        $request->validate([
+        // ✅ Validasi input + reCAPTCHA
+        $validated = $request->validate([
             'nama' => 'required|string|max:255',
             'email' => 'required|email',
             'saran' => 'required|string',
+            'g-recaptcha-response' => 'required' // Tambahan wajib untuk reCAPTCHA
         ]);
 
-        // Simpan ke database   
-        $masukan = Masukan::create([
-            'nama' => $request->nama,
-            'email' => $request->email,
-            'saran' => $request->saran,
+        // ✅ Verifikasi token reCAPTCHA ke Google
+        $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+            'secret' => env('RECAPTCHA_SECRET_KEY'),
+            'response' => $request->input('g-recaptcha-response'),
+            'remoteip' => $request->ip(),
         ]);
 
-        // Kirim email ke admin
-        Mail::raw(
-            "Masukan baru dari {$request->nama} ({$request->email}):\n\n{$request->saran}",
-            function ($message) {
-                $message->to('admin@domainanda.com') // ganti email admin
-                    ->subject('Masukan Baru dari Form Website');
-            }
-        );
+        $result = $response->json();
 
-        return response()->json(['success' => true, 'message' => 'Masukan berhasil dikirim!']);
+        // Jika gagal verifikasi reCAPTCHA
+        if (!($result['success'] ?? false)) {
+            return back()->withErrors(['captcha' => 'Verifikasi reCAPTCHA gagal.'])->withInput();
+        }
+
+        // ✅ Simpan ke database jika reCAPTCHA lolos
+        Masukan::create($validated);
+
+        return redirect()->back()->with('success', 'Masukan berhasil dikirim!');
     }
 
-    public function index()
+    /**
+     * Menampilkan daftar masukan dengan pencarian & pagination
+     */
+    public function index(Request $request)
     {
-        $masukan = Masukan::latest()->get();
+        $query = Masukan::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('saran', 'like', "%{$search}%");
+            });
+        }
+
+        $masukan = $query->latest()->paginate(10);
+
         return view('admin.masukan.index', compact('masukan'));
+    }
+
+    /**
+     * Hapus masukan
+     */
+    public function destroy($id)
+    {
+        $masukan = Masukan::findOrFail($id);
+        $masukan->delete();
+
+        return redirect()->route('masukan.index')->with('success', 'Masukan berhasil dihapus.');
     }
 }
